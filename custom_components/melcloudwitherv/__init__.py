@@ -32,6 +32,15 @@ MIN_TIME_BETWEEN_UPDATES = timedelta(minutes=5)
 
 PLATFORMS = [Platform.CLIMATE, Platform.SENSOR, Platform.WATER_HEATER, Platform.SELECT, Platform.SWITCH]
 
+def _old_pymelcloud_installed() -> bool:
+    """Return True if the old 'pymelcloud' distribution is installed."""
+    try:
+        importlib.metadata.distribution("pymelcloud")
+    except importlib.metadata.PackageNotFoundError:
+        return False
+    return True
+
+
 async def _async_migrate_pymelcloud_package(hass: HomeAssistant) -> bool:
     """Migrate from old pymelcloud fork to upstream python-melcloud.
 
@@ -42,9 +51,9 @@ async def _async_migrate_pymelcloud_package(hass: HomeAssistant) -> bool:
 
     Returns True if a migration was performed (restart required).
     """
-    try:
-        importlib.metadata.distribution("pymelcloud")
-    except importlib.metadata.PackageNotFoundError:
+    # importlib.metadata scans sys.path with listdir, which blocks the event
+    # loop, so look the distribution up in the executor.
+    if not await hass.async_add_executor_job(_old_pymelcloud_installed):
         return False  # Old package not installed, nothing to do
 
     _LOGGER.warning(

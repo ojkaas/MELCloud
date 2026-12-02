@@ -76,7 +76,7 @@ class AtwWaterHeater(WaterHeaterEntity):
         return data
 
     @property
-    def temperature_unit(self) -> str:
+    def native_temperature_unit(self) -> str:
         """Return the unit of measurement used by the platform."""
         return UnitOfTemperature.CELSIUS
 
@@ -91,12 +91,12 @@ class AtwWaterHeater(WaterHeaterEntity):
         return self._device.operation_modes
 
     @property
-    def current_temperature(self) -> float | None:
+    def native_current_temperature(self) -> float | None:
         """Return the current temperature."""
         return self._device.tank_temperature
 
     @property
-    def target_temperature(self) -> float | None:
+    def native_target_temperature(self) -> float | None:
         """Return the temperature we try to reach."""
         return self._device.target_tank_temperature
 
@@ -105,7 +105,7 @@ class AtwWaterHeater(WaterHeaterEntity):
         await self._device.set(
             {
                 PROPERTY_TARGET_TANK_TEMPERATURE: kwargs.get(
-                    "temperature", self.target_temperature
+                    "temperature", self.native_target_temperature
                 )
             }
         )
